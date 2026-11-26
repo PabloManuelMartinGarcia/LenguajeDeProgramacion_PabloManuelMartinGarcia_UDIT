@@ -1,0 +1,11 @@
+services:
+  superventas-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - superventas_logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  superventas_logs:

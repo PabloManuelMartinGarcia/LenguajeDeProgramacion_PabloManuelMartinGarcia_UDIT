@@ -178,7 +178,7 @@ class ServicioSuperventas:
 
         for aviso in avisos:
             self.logger.warning("'%s': %s (se trata como categoria poco frecuente)", nombre, aviso)
-        self.logger.info("'%s' → %s (%.0f %%) en %.1f ms", nombre, prediccion, probabilidad * 100, ms)
+        self.logger.info("'%s' - %s (%.0f %%) en %.1f ms", nombre, prediccion, probabilidad * 100, ms)
         return {
             "Name": nombre, **fila.iloc[0].to_dict(), "estado": "ok",
             "probabilidad": round(probabilidad, 3), "prediccion": prediccion, "latencia_ms": round(ms, 1),
