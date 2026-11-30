@@ -314,7 +314,6 @@ def modo_evaluacion(servicio: ServicioSuperventas, ruta_csv: Path) -> None:
         precision_score,
         recall_score,
         roc_auc_score,
-        roc_curve,
     )
     from sklearn.model_selection import train_test_split
 
@@ -377,7 +376,6 @@ def modo_evaluacion(servicio: ServicioSuperventas, ruta_csv: Path) -> None:
     probabilidades = servicio.modelo.predict_proba(X_test)[:, 1]
     predicciones = (probabilidades >= servicio.umbral).astype(int)
     matriz_confusion = confusion_matrix(y_test, predicciones, labels=[0, 1])
-    falsos_positivos, verdaderos_positivos, _ = roc_curve(y_test, probabilidades)
     auc = roc_auc_score(y_test, probabilidades)
     precision = precision_score(y_test, predicciones, zero_division=0)
     recall = recall_score(y_test, predicciones, zero_division=0)
@@ -481,17 +479,6 @@ def modo_evaluacion(servicio: ServicioSuperventas, ruta_csv: Path) -> None:
     )
     fig.update_layout(template="plotly_white", height=450)
     graficas.append(("Matriz de confusión", "Compara la clase real con la predicción. La diagonal son aciertos; las celdas fuera de ella son errores.", fig))
-
-    fig = px.area(
-        x=falsos_positivos,
-        y=verdaderos_positivos,
-        title=f"Curva ROC (AUC = {auc:.3f})",
-        labels={"x": "Tasa de falsos positivos", "y": "Tasa de verdaderos positivos (recall)"},
-    )
-    fig.update_traces(line_color="#2a78d6")
-    fig.add_shape(type="line", x0=0, y0=0, x1=1, y1=1, line={"dash": "dash", "color": "#8a8f98"})
-    fig.update_layout(template="plotly_white", height=480, width=720)
-    graficas.append(("Curva ROC", "Resume el equilibrio entre detectar superventas y producir falsas alarmas para distintos umbrales. Un AUC más próximo a 1 indica mejor capacidad de discriminación.", fig))
 
     nombres = servicio.modelo.named_steps[
         next(nombre for nombre in ("preprocesador", "preprocessor") if nombre in servicio.modelo.named_steps)

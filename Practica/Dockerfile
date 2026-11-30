@@ -7,7 +7,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY produccion.py modelo_superventas.pkl api.py ./
+COPY produccion.py modelo_superventas.pkl api.py vgsales.csv ./
 RUN mkdir -p logs
 
 EXPOSE 8000
